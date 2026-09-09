@@ -1,4 +1,6 @@
-# HangulCommandApp 빌드 가이드
+# 한영딱 (HanTtak) 빌드 가이드
+
+제품 이름은 `HanTtak.app`이며 Xcode 프로젝트와 scheme은 `HangulCommandApp`을 유지합니다. 이름 변경 릴리스 절차는 [REBRANDING.md](notes/REBRANDING.md)를 참고하세요.
 
 ## 🔨 빌드 방법
 
@@ -42,13 +44,13 @@ xcodebuild -exportArchive \
 
 1. **Apple 개발자 계정**: Xcode 및 코드 사인에 필요
 2. **Xcode**: 15.0 이상 설치
-3. **macOS**: 13.0 이상 (Ventura 이상)
+3. **macOS**: 14.0 이상 (Sonoma 이상)
 
 ## 📦 빌드 결과물
 
 빌드 성공 시 다음 파일들이 생성됩니다:
-- `HangulCommandApp-1.0.0.zip` - GitHub 릴리즈용
-- `HangulCommandApp-1.0.0.dmg` - 직접 배포용
+- `build/HanTtak-<버전>.zip` - GitHub 릴리즈용
+- `build/HanTtak-<버전>.dmg` - 직접 배포용
 
 ## 🐛 트러블슈팅
 
@@ -70,7 +72,7 @@ sw_vers -productVersion
 security find-identity -v -p codesigning
 
 # 수동 사인 테스트
-codesign --verify --verbose HangulCommandApp.app
+codesign --verify --verbose build/Export/HanTtak.app
 ```
 
 ## 🚀 자동화

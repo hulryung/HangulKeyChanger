@@ -1,6 +1,16 @@
-# Hangul Key Changer
+# HanTtak
 
-A lightweight macOS utility that lets you toggle Korean/English input with **any key you choose** — no drivers, no complexity.
+**Korean ↔ English. One dedicated key.**
+
+Turn Right ⌘ into your Hangul key. Set it up, then quit the app.
+
+A free macOS utility for making Right Command, Option, Caps Lock and other supported keys a dedicated Korean/English toggle. Keep your existing input method.
+
+[Try the interactive preview](https://hkc.hulryung.com/?lang=en#try) · [Download the latest release](https://github.com/hulryung/HangulKeyChanger/releases/latest)
+
+```bash
+brew install --cask hulryung/tap/hangulkeychanger
+```
 
 ![macOS](https://img.shields.io/badge/macOS-14%2B-blue)
 ![Swift](https://img.shields.io/badge/Swift-5.0-orange)
@@ -9,20 +19,21 @@ A lightweight macOS utility that lets you toggle Korean/English input with **any
 > [한국어 README](README.md)
 
 <p align="center">
-  <img src="screenshot_en.png" alt="Hangul Key Changer" width="400">
+  <img src="screenshot_en.png" alt="HanTtak" width="400">
+  <br><sub>Current release screenshot (previous name)</sub>
 </p>
 
 ## Why?
 
 Switching between Korean and English on macOS has always been awkward:
 
-- **Caps Lock** has noticeable input delay and you lose its original function
+- You want a familiar toggle key instead of **Caps Lock**
 - **Fn key** placement varies by keyboard and feels unnatural
 - If you're used to **Windows keyboards**, you expect a dedicated toggle key on the right side
 
-The common workaround is [Karabiner-Elements](https://karabiner-elements.pqrs.org/), which requires installing a kernel-level driver and writing complex JSON rules.
+[Karabiner-Elements](https://karabiner-elements.pqrs.org/) is a general-purpose tool for advanced remapping. This project focuses on assigning one dedicated input toggle key.
 
-**Hangul Key Changer** takes a different approach — it uses only the built-in macOS `hidutil` command. No drivers, no kernel extensions, no background daemons. Lightweight and safe.
+**HanTtak** takes a different approach — it uses only the built-in macOS `hidutil` command. No drivers, no kernel extensions, no background daemons. Lightweight and safe.
 
 ## Features
 
@@ -35,16 +46,18 @@ The common workaround is [Karabiner-Elements](https://karabiner-elements.pqrs.or
 
 ## Install
 
+This source tree is being renamed from **Hangul Key Changer to HanTtak (한영딱)**. The currently published app and Homebrew token are still `Hangul Key Changer` / `hangulkeychanger`.
+
 ### Homebrew (Recommended)
 
 ```bash
-brew install hulryung/tap/hangulkeychanger
+brew install --cask hulryung/tap/hangulkeychanger
 ```
 
 > **Upgrading from v2.3.0 or earlier?** The app was renamed, so `brew upgrade` may fail. In that case, uninstall and reinstall:
 > ```bash
 > brew uninstall --cask hangulkeychanger --force
-> brew install hulryung/tap/hangulkeychanger
+> brew install --cask hulryung/tap/hangulkeychanger
 > ```
 
 ### DMG Download
@@ -66,6 +79,20 @@ The app is signed with Developer ID and notarized by Apple — no security warni
 
 The key mapping continues to work even after you quit the app. It is automatically reapplied after a reboot.
 
+## Before installing
+
+- Add Korean and English input sources first. The app uses macOS’s “Select the previous input source” shortcut.
+- The selected key becomes a dedicated toggle. Use Left Command for shortcuts if you remap Right Command. Separate tap/hold actions are not supported.
+- This does not replace your input method or guarantee a fix for switching lag or text composition issues.
+- This version replaces existing `hidutil` user mappings. Disabling clears that list and sets the input shortcut to Control+Space; previous custom settings are not automatically restored.
+- If switching stops after login, check that the login item is allowed and reopen the app.
+
+## Share your keyboard setup
+
+[Report an issue](https://github.com/hulryung/HangulKeyChanger/issues/new) with your **macOS version, keyboard model and connection, selected key, and reproduction steps**. Working configurations are welcome too.
+
+Choose a key in the [preview](https://hkc.hulryung.com/?lang=en#try) and copy its layout link to share it. The link previews a layout; it does not configure the app.
+
 ## Uninstall
 
 1. Click **Disable** in the app to remove the key mapping
@@ -78,7 +105,7 @@ brew uninstall hangulkeychanger
 
 ## How It Works
 
-Hangul Key Changer operates in three steps:
+HanTtak operates in three steps:
 
 1. **Key remapping**: Uses macOS built-in `hidutil` to remap your chosen key to F18
 2. **System shortcut**: Sets the "Select previous input source" shortcut to F18 via symbolic hotkeys

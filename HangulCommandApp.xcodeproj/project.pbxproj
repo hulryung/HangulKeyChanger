@@ -17,7 +17,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		A1B2C3D4E5F60010 /* HangulCommandApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = HangulCommandApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A1B2C3D4E5F60010 /* HanTtak.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = HanTtak.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A1B2C3D4E5F60013 /* KeyMappingManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyMappingManager.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F60014 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F60015 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
@@ -67,7 +67,7 @@
 		A1B2C3D4E5F60032 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				A1B2C3D4E5F60010 /* HangulCommandApp.app */,
+				A1B2C3D4E5F60010 /* HanTtak.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -88,8 +88,8 @@
 			dependencies = (
 			);
 			name = HangulCommandApp;
-			productName = HangulCommandApp;
-			productReference = A1B2C3D4E5F60010 /* HangulCommandApp.app */;
+			productName = HanTtak;
+			productReference = A1B2C3D4E5F60010 /* HanTtak.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -284,7 +284,7 @@
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = HangulCommandApp/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Hangul Key Changer";
+				INFOPLIST_KEY_CFBundleDisplayName = "HanTtak";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -293,7 +293,7 @@
 				);
 				MARKETING_VERSION = 2.4.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.hangulcommand.app;
-				PRODUCT_NAME = "Hangul Key Changer";
+				PRODUCT_NAME = "HanTtak";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 			};
@@ -311,7 +311,7 @@
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = HangulCommandApp/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Hangul Key Changer";
+				INFOPLIST_KEY_CFBundleDisplayName = "HanTtak";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -320,7 +320,7 @@
 				);
 				MARKETING_VERSION = 2.4.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.hangulcommand.app;
-				PRODUCT_NAME = "Hangul Key Changer";
+				PRODUCT_NAME = "HanTtak";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 			};

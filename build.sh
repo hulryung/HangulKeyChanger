@@ -7,7 +7,7 @@
 
 set -euo pipefail
 
-APP_NAME="Hangul Key Changer"
+APP_NAME="HanTtak"
 SCHEME="HangulCommandApp"
 PROJECT="HangulCommandApp.xcodeproj"
 BUILD_DIR="$(pwd)/build"

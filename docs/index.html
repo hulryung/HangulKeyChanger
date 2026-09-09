@@ -3,12 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Hangul Key Changer — macOS 한영 전환키 설정</title>
-  <meta name="description" content="원하는 키를 한영 전환키로 사용할 수 있는 macOS 유틸리티. Remap any key to toggle Korean/English input.">
-  <meta property="og:title" content="Hangul Key Changer">
-  <meta property="og:description" content="원하는 키를 한영 전환키로 사용할 수 있는 macOS 유틸리티">
-  <meta property="og:image" content="screenshot.png">
+  <title>맥 오른쪽 커맨드를 한영키로 — 한영딱 HanTtak</title>
+  <meta name="description" content="맥의 오른쪽 Command를 한영키로. 설정 후 앱을 종료해도 동작하는 무료 오픈소스 macOS 유틸리티. 설치 전 클릭으로 체험하세요.">
+  <meta property="og:title" content="맥 오른쪽 ⌘를 한영키로 — 한영딱 HanTtak">
+  <meta property="og:description" content="한영키 하나 설정하고, 앱은 종료하세요. 무료 · 오픈소스 · macOS 14+">>
+  <meta property="og:image" content="https://hkc.hulryung.com/screenshot_ko.png">
   <meta property="og:type" content="website">
+  <meta property="og:url" content="https://hkc.hulryung.com/">
+  <meta property="og:image:alt" content="HanTtak 한영 전환키 설정 화면">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://hkc.hulryung.com/">
   <link rel="icon" type="image/png" href="favicon.png">
   <link rel="apple-touch-icon" href="favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -553,12 +557,12 @@
     }
 
     /* ── REVEAL ANIMATION ── */
-    .reveal {
+    .reveal.reveal-ready {
       opacity: 0;
       transform: translateY(20px);
       transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
     }
-    .reveal.revealed {
+    .reveal.reveal-ready.revealed {
       opacity: 1;
       transform: translateY(0);
     }
@@ -602,14 +606,15 @@
       .btn { width: 100%; max-width: 280px; justify-content: center; }
     }
   </style>
+  <link rel="stylesheet" href="demo.css">
 </head>
 <body>
 
   <!-- NAV -->
   <nav class="nav">
     <div class="nav-logo">
-      <div class="nav-logo-icon">H</div>
-      <span>Hangul Key Changer</span>
+      <div class="nav-logo-icon" aria-hidden="true">한</div>
+      <span data-ko="한영딱" data-en="HanTtak">한영딱</span>
     </div>
     <div class="nav-links">
       <a href="#features" class="nav-link" data-ko="Features" data-en="Features">Features</a>
@@ -618,9 +623,9 @@
         <svg viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
         GitHub
       </a>
-      <div class="lang-toggle" id="langToggle">
-        <span class="lang-toggle-option" data-lang="ko">KO</span>
-        <span class="lang-toggle-option" data-lang="en">EN</span>
+      <div class="lang-toggle" id="langToggle" role="group" aria-label="Language">
+        <button type="button" class="lang-toggle-option" data-lang="ko" aria-pressed="true">KO</button>
+        <button type="button" class="lang-toggle-option" data-lang="en" aria-pressed="false">EN</button>
       </div>
     </div>
   </nav>
@@ -630,11 +635,11 @@
     <div class="hero-content">
       <div class="badges">
         <span class="badge">macOS 14+</span>
-        <span class="badge">Swift 5</span>
+        <span class="badge" data-ko="무료 · 오픈소스" data-en="Free · Open source">무료 · 오픈소스</span>
         <span class="badge">MIT License</span>
       </div>
-      <h1 class="hero-title">Hangul Key<br>Changer</h1>
-      <p class="hero-subtitle" data-ko="원하는 키를 한영 전환키로 설정하세요" data-en="Remap any key to toggle Korean/English input on macOS">원하는 키를 한영 전환키로 설정하세요</p>
+      <h1 class="hero-title" data-ko-html="한영 전환,<br>딱 한 키." data-en-html="Korean ↔ English.<br>One dedicated key.">한영 전환,<br>딱 한 키.</h1>
+      <p class="hero-subtitle" data-ko="오른쪽 ⌘를 한영키로. 설정 후 앱은 종료하세요. 무료 오픈소스 macOS 유틸리티." data-en="Set your toggle key, then quit the app. Free and open source for macOS.">오른쪽 ⌘를 한영키로. 설정 후 앱은 종료하세요. 무료 오픈소스 macOS 유틸리티.</p>
       <div class="hero-actions">
         <a href="#install" class="btn btn-primary">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
@@ -645,8 +650,29 @@
           Download
         </a>
       </div>
+      <div class="key-demo" id="try" aria-labelledby="demoTitle">
+        <p class="section-label" data-ko="설치 전 미리 보기" data-en="Preview before installing">설치 전 미리 보기</p>
+        <h2 id="demoTitle" data-ko="내 한영키는 어디에?" data-en="Where would you put your Hangul key?">내 한영키는 어디에?</h2>
+        <div class="demo-presets" role="group" aria-label="Demo key">
+          <button type="button" data-key="command" aria-pressed="true">Right ⌘</button>
+          <button type="button" data-key="option" aria-pressed="false">Right ⌥</button>
+          <button type="button" data-key="caps" aria-pressed="false">Caps Lock</button>
+        </div>
+        <p id="demoHint" class="demo-hint"></p>
+        <div class="demo-stage">
+          <button type="button" id="demoKey" class="demo-key" aria-describedby="demoNotice">⌘</button>
+          <span class="demo-arrow" aria-hidden="true">→</span>
+          <div class="demo-output" aria-live="polite" aria-atomic="true"><span id="demoMode">EN</span><strong id="demoText">Hello</strong></div>
+        </div>
+        <p id="demoNotice" class="demo-hint" data-ko="화면의 큰 키를 눌러 보세요. 동작 예시이며 실제 입력 소스나 시스템 설정은 바뀌지 않습니다." data-en="Click the large key to preview switching. This simulation does not change your input source or system settings.">화면의 큰 키를 눌러 보세요. 동작 예시이며 실제 입력 소스나 시스템 설정은 바뀌지 않습니다.</p>
+        <button type="button" id="shareDemo" class="btn btn-secondary" data-ko="이 키 배치 링크 복사" data-en="Copy this key layout link">이 키 배치 링크 복사</button>
+        <p id="shareStatus" class="demo-hint" role="status"></p>
+        <input id="shareFallback" class="share-fallback" aria-label="Share URL" readonly hidden>
+        <noscript>클릭 체험에는 JavaScript가 필요합니다. / JavaScript is needed for the interactive preview.</noscript>
+      </div>
+      <p class="demo-hint" data-ko="현재 배포 버전은 이전 이름인 Hangul Key Changer로 설치됩니다." data-en="The current release installs under its previous name, Hangul Key Changer.">현재 배포 버전은 이전 이름인 Hangul Key Changer로 설치됩니다.</p>
       <div class="screenshot-wrapper">
-        <img class="screenshot" id="heroScreenshot" src="screenshot_ko.png" alt="Hangul Key Changer app window" width="400" height="512">
+        <img class="screenshot" id="heroScreenshot" src="screenshot_ko.png" alt="HanTtak app window" width="400" height="512">
       </div>
     </div>
   </section>
@@ -745,12 +771,21 @@
 
   <div class="divider"></div>
 
+  <section class="install faq" id="faq">
+    <h2 class="section-title" data-ko="설치 전에 궁금한 점" data-en="Before you install">설치 전에 궁금한 점</h2>
+    <details><summary data-ko="오른쪽 Command 단축키도 그대로 쓸 수 있나요?" data-en="Can I still use Right Command shortcuts?">오른쪽 Command 단축키도 그대로 쓸 수 있나요?</summary><p data-ko="선택한 키는 한영 전환 전용이 됩니다. 오른쪽 Command를 바꾸면 ⌘C 같은 단축키에는 왼쪽 Command를 사용하세요. 짧게 누르기와 길게 누르기를 구분하지 않습니다." data-en="The selected key becomes a dedicated toggle. If you remap Right Command, use Left Command for shortcuts such as ⌘C. Tap and hold do not have separate actions.">선택한 키는 한영 전환 전용이 됩니다. 오른쪽 Command를 바꾸면 ⌘C 같은 단축키에는 왼쪽 Command를 사용하세요. 짧게 누르기와 길게 누르기를 구분하지 않습니다.</p></details>
+    <details><summary data-ko="한영 전환 딜레이를 없애 주나요?" data-en="Does this eliminate input switching lag?">한영 전환 딜레이를 없애 주나요?</summary><p data-ko="이 앱은 전환키를 바꾸는 도구입니다. 입력기를 교체하거나 조합 중인 글자를 처리하지 않으며, 딜레이 제거를 보장하지 않습니다. 한국어와 영어 입력 소스가 먼저 등록되어 있어야 합니다." data-en="This changes the toggle key. It does not replace your input method or handle text composition, and does not guarantee zero lag. Add Korean and English input sources first.">이 앱은 전환키를 바꾸는 도구입니다. 입력기를 교체하거나 조합 중인 글자를 처리하지 않으며, 딜레이 제거를 보장하지 않습니다. 한국어와 영어 입력 소스가 먼저 등록되어 있어야 합니다.</p></details>
+    <details><summary data-ko="다른 키 매핑 도구와 함께 사용해도 되나요?" data-en="Can I use it with another key remapper?">다른 키 매핑 도구와 함께 사용해도 되나요?</summary><p data-ko="현재 버전은 hidutil의 사용자 키 매핑 목록을 덮어쓰고, 비활성화하면 목록을 비웁니다. 기존 hidutil 매핑이 있다면 먼저 기록해 두세요. 다른 매핑 도구와 같은 키를 설정하면 충돌할 수 있습니다." data-en="This version replaces the hidutil user mapping list and clears it when disabled. Record existing hidutil mappings first. Other tools remapping the same key may conflict.">현재 버전은 hidutil의 사용자 키 매핑 목록을 덮어쓰고, 비활성화하면 목록을 비웁니다. 기존 hidutil 매핑이 있다면 먼저 기록해 두세요. 다른 매핑 도구와 같은 키를 설정하면 충돌할 수 있습니다.</p></details>
+    <details><summary data-ko="재로그인 후 전환이 안 된다면?" data-en="What if switching stops after login?">재로그인 후 전환이 안 된다면?</summary><p data-ko="시스템 설정에서 앱의 로그인 항목이 허용되어 있는지 확인하고 앱을 다시 실행하세요. 문제가 계속되면 macOS 버전, 키보드 모델, 선택한 키와 함께 GitHub 이슈로 알려주세요." data-en="Check that the app’s login item is allowed in System Settings, then reopen the app. If it persists, report your macOS version, keyboard model and selected key on GitHub.">시스템 설정에서 앱의 로그인 항목이 허용되어 있는지 확인하고 앱을 다시 실행하세요. 문제가 계속되면 macOS 버전, 키보드 모델, 선택한 키와 함께 GitHub 이슈로 알려주세요.</p></details>
+    <a href="https://github.com/hulryung/HangulKeyChanger/issues/new" data-ko="문제·호환성 제보하기 →" data-en="Report a problem or compatibility issue →">문제·호환성 제보하기 →</a>
+  </section>
+
   <!-- UNINSTALL NOTE -->
   <section class="install">
     <p class="section-label reveal" data-ko="Uninstall" data-en="Uninstall">Uninstall</p>
     <h2 class="section-title reveal reveal-delay-1" data-ko="제거" data-en="Uninstall">제거</h2>
-    <p class="reveal reveal-delay-2" style="font-size:15px; color:var(--text-secondary); line-height:1.7;" data-ko="앱에서 &quot;비활성화&quot;를 클릭하면 모든 설정이 원래대로 복원됩니다. 이후 앱을 삭제하면 됩니다." data-en="Click &quot;Disable&quot; in the app to restore all settings. Then delete the app.">
-      앱에서 "비활성화"를 클릭하면 모든 설정이 원래대로 복원됩니다. 이후 앱을 삭제하면 됩니다.
+    <p class="reveal reveal-delay-2" style="font-size:15px; color:var(--text-secondary); line-height:1.7;" data-ko="앱에서 &quot;비활성화&quot; 후 삭제하세요. 사용자 키 매핑을 비우고 입력 소스 단축키를 Control+Space로 설정합니다. 기존 사용자 지정 단축키는 직접 다시 설정해야 합니다." data-en="Disable the mapping before deleting the app. This clears user key mappings and sets the input source shortcut to Control+Space. Reapply any previous custom shortcut yourself.">
+      앱에서 "비활성화" 후 삭제하세요. 사용자 키 매핑을 비우고 입력 소스 단축키를 Control+Space로 설정합니다. 기존 사용자 지정 단축키는 직접 다시 설정해야 합니다.
     </p>
   </section>
 
@@ -771,19 +806,23 @@
       var STORAGE_KEY = 'hangul-key-changer-lang';
 
       function getDefaultLang() {
-        var stored = localStorage.getItem(STORAGE_KEY);
+        var requested = new URLSearchParams(location.search).get('lang');
+        if (requested === 'ko' || requested === 'en') return requested;
+        var stored;
+        try { stored = localStorage.getItem(STORAGE_KEY); } catch (_) {}
         if (stored === 'ko' || stored === 'en') return stored;
         var browserLang = (navigator.language || navigator.userLanguage || '').toLowerCase();
         return browserLang.startsWith('ko') ? 'ko' : 'en';
       }
 
       function setLang(lang) {
-        localStorage.setItem(STORAGE_KEY, lang);
+        try { localStorage.setItem(STORAGE_KEY, lang); } catch (_) {}
         document.documentElement.lang = lang;
 
         // Update toggle button
         var options = document.querySelectorAll('.lang-toggle-option');
         options.forEach(function(opt) {
+          opt.setAttribute('aria-pressed', String(opt.getAttribute('data-lang') === lang));
           if (opt.getAttribute('data-lang') === lang) {
             opt.classList.add('active');
           } else {
@@ -808,6 +847,7 @@
         if (screenshot) {
           screenshot.src = lang === 'ko' ? 'screenshot_ko.png' : 'screenshot_en.png';
         }
+        document.dispatchEvent(new Event('languagechange'));
       }
 
       // Initialize
@@ -823,26 +863,31 @@
       });
     })();
 
-    /* Scroll reveal */
-    var observer = new IntersectionObserver(function(entries) {
-      entries.forEach(function(entry) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('revealed');
-          observer.unobserve(entry.target);
-        }
+    /* Content stays visible when scripting or animation APIs are unavailable. */
+    if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      var observer = new IntersectionObserver(function(entries) {
+        entries.forEach(function(entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('revealed');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.15 });
+      document.querySelectorAll('.reveal').forEach(function(el) {
+        el.classList.add('reveal-ready');
+        observer.observe(el);
       });
-    }, { threshold: 0.15 });
-    document.querySelectorAll('.reveal').forEach(function(el) { observer.observe(el); });
+    }
 
-    /* Copy to clipboard */
-    function copyCommand(btn) {
-      navigator.clipboard.writeText('brew install --cask hulryung/tap/hangulkeychanger');
-      btn.textContent = '\u2713 Copied';
-      btn.classList.add('copied');
-      setTimeout(function() {
-        btn.textContent = 'Copy';
-        btn.classList.remove('copied');
-      }, 2000);
+    async function copyCommand(btn) {
+      var ko = document.documentElement.lang === 'ko';
+      try {
+        await navigator.clipboard.writeText('brew install --cask hulryung/tap/hangulkeychanger');
+        btn.textContent = ko ? '복사됨' : 'Copied';
+      } catch (_) {
+        btn.textContent = ko ? '명령어를 직접 복사하세요' : 'Select and copy the command';
+      }
+      setTimeout(function() { btn.textContent = 'Copy'; }, 2500);
     }
 
     /* Smooth scroll for nav links */
@@ -851,10 +896,11 @@
         var target = document.querySelector(a.getAttribute('href'));
         if (target) {
           e.preventDefault();
-          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          target.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' });
         }
       });
     });
   </script>
+  <script src="demo.js"></script>
 </body>
 </html>

@@ -6,13 +6,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hangul Key Changer"
+            "value" : "HanTtak"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "한영키 체인저"
+            "value" : "한영딱"
           }
         }
       }
@@ -22,13 +22,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hangul Key Changer"
+            "value" : "HanTtak"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "한영키 체인저"
+            "value" : "한영딱"
           }
         }
       }

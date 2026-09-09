@@ -7,7 +7,7 @@ class MainWindowController: NSWindowController, NSWindowDelegate {
 
     init(viewController: MainViewController) {
         let window = NSWindow(contentViewController: viewController)
-        window.title = "Hangul Key Changer"
+        window.title = LanguageManager.shared.localized("app.name")
         window.styleMask = [.titled, .closable, .miniaturizable]
         window.setContentSize(NSSize(width: 380, height: 10))
         window.center()
@@ -41,6 +41,7 @@ class MainViewController: NSViewController {
     private var cancellables = Set<AnyCancellable>()
 
     // UI elements that need updating
+    private var titleLabel: NSTextField!
     private var subtitleLabel: NSTextField!
     private var keyTitleLabel: NSTextField!
     private var keyLabel: NSTextField!
@@ -77,6 +78,8 @@ class MainViewController: NSViewController {
     }
 
     private func updateAllStrings() {
+        titleLabel.stringValue = L("app.name")
+        view.window?.title = L("app.name")
         subtitleLabel.stringValue = L("app.subtitle")
         keyTitleLabel.stringValue = L("key.switch")
         changeKeyButton.title = L("button.change")
@@ -188,7 +191,8 @@ class MainViewController: NSViewController {
         icon.symbolConfiguration = NSImage.SymbolConfiguration(pointSize: 28, weight: .regular)
         icon.setContentHuggingPriority(.required, for: .horizontal)
 
-        let title = makeLabel("Hangul Key Changer", size: 17, weight: .bold)
+        let title = makeLabel(L("app.name"), size: 17, weight: .bold)
+        titleLabel = title
 
         // Language toggle
         langSegment = NSSegmentedControl(labels: ["KO", "EN"], trackingMode: .selectOne, target: self, action: #selector(languageChanged))
