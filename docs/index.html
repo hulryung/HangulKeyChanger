@@ -6,13 +6,19 @@
   <title>맥 오른쪽 커맨드를 한영키로 — 한영딱 HanTtak</title>
   <meta name="description" content="맥의 오른쪽 Command를 한영키로. 설정 후 앱을 종료해도 동작하는 무료 오픈소스 macOS 유틸리티. 설치 전 클릭으로 체험하세요.">
   <meta property="og:title" content="맥 오른쪽 ⌘를 한영키로 — 한영딱 HanTtak">
-  <meta property="og:description" content="한영키 하나 설정하고, 앱은 종료하세요. 무료 · 오픈소스 · macOS 14+">>
-  <meta property="og:image" content="https://hkc.hulryung.com/screenshot_ko.png">
+  <meta property="og:description" content="한영키 하나 설정하고, 앱은 종료하세요. 무료 · 오픈소스 · macOS 14+">
+  <meta property="og:image" content="https://hkc.hulryung.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:site_name" content="한영딱 HanTtak">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://hkc.hulryung.com/">
-  <meta property="og:image:alt" content="HanTtak 한영 전환키 설정 화면">
+  <meta property="og:image:alt" content="한영딱 — 맥 오른쪽 Command를 한영키로">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://hkc.hulryung.com/og.png">
   <link rel="canonical" href="https://hkc.hulryung.com/">
+  <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "한영딱 (HanTtak)", "alternateName": ["HanTtak", "Hangul Key Changer"], "applicationCategory": "UtilitiesApplication", "operatingSystem": "macOS 14 or later", "description": "맥의 오른쪽 Command, Option, Caps Lock 등 원하는 키를 한영 전환키로 만드는 무료 오픈소스 macOS 앱. Karabiner 없이 macOS 내장 hidutil을 사용하며 설정 후 앱을 종료해도 동작합니다.", "url": "https://hkc.hulryung.com/", "downloadUrl": "https://github.com/hulryung/HangulKeyChanger/releases/latest", "license": "https://opensource.org/licenses/MIT", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "hulryung", "url": "https://github.com/hulryung"}}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "오른쪽 Command 단축키도 그대로 쓸 수 있나요?", "acceptedAnswer": {"@type": "Answer", "text": "선택한 키는 한영 전환 전용이 됩니다. 오른쪽 Command를 바꾸면 ⌘C 같은 단축키에는 왼쪽 Command를 사용하세요. 짧게 누르기와 길게 누르기를 구분하지 않습니다."}}, {"@type": "Question", "name": "한영 전환 딜레이를 없애 주나요?", "acceptedAnswer": {"@type": "Answer", "text": "이 앱은 전환키를 바꾸는 도구입니다. 입력기를 교체하거나 조합 중인 글자를 처리하지 않으며, 딜레이 제거를 보장하지 않습니다. 한국어와 영어 입력 소스가 먼저 등록되어 있어야 합니다."}}, {"@type": "Question", "name": "다른 키 매핑 도구와 함께 사용해도 되나요?", "acceptedAnswer": {"@type": "Answer", "text": "현재 버전은 hidutil의 사용자 키 매핑 목록을 덮어쓰고, 비활성화하면 목록을 비웁니다. 기존 hidutil 매핑이 있다면 먼저 기록해 두세요. 다른 매핑 도구와 같은 키를 설정하면 충돌할 수 있습니다."}}, {"@type": "Question", "name": "재로그인 후 전환이 안 된다면?", "acceptedAnswer": {"@type": "Answer", "text": "시스템 설정에서 앱의 로그인 항목이 허용되어 있는지 확인하고 앱을 다시 실행하세요."}}]}]</script>
   <link rel="icon" type="image/png" href="favicon.png">
   <link rel="apple-touch-icon" href="favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -619,6 +625,7 @@
     <div class="nav-links">
       <a href="#features" class="nav-link" data-ko="Features" data-en="Features">Features</a>
       <a href="#install" class="nav-link" data-ko="Install" data-en="Install">Install</a>
+      <a href="guide/" class="nav-link" data-ko="설정 가이드" data-en="Guide">설정 가이드</a>
       <a href="https://github.com/hulryung/HangulKeyChanger" class="github-btn" target="_blank" rel="noopener">
         <svg viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
         GitHub
@@ -645,7 +652,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
           <span data-ko="Homebrew로 설치" data-en="Install via Homebrew">Homebrew로 설치</span>
         </a>
-        <a href="https://github.com/hulryung/HangulKeyChanger/releases" class="btn btn-secondary" target="_blank" rel="noopener">
+        <a href="https://github.com/hulryung/HangulKeyChanger/releases/latest" class="btn btn-secondary" target="_blank" rel="noopener">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           Download
         </a>
@@ -793,6 +800,7 @@
   <footer class="footer">
     <div class="footer-links">
       <a href="https://github.com/hulryung/HangulKeyChanger" class="footer-link" target="_blank" rel="noopener">GitHub</a>
+      <a href="guide/" class="footer-link" data-ko="오른쪽 Command 한영키 설정 가이드" data-en="Setup guide (Korean)">오른쪽 Command 한영키 설정 가이드</a>
       <a href="https://github.com/hulryung/HangulKeyChanger/releases" class="footer-link" target="_blank" rel="noopener">Releases</a>
       <a href="https://x.com/hulryung" class="footer-link" target="_blank" rel="noopener">X (Twitter)</a>
       <a href="https://buymeacoffee.com/hulryung" class="footer-link" target="_blank" rel="noopener">Buy Me a Coffee</a>

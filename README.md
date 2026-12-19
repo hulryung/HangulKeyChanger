@@ -10,7 +10,7 @@
 ![Native](https://img.shields.io/badge/Native-Swift%20%2B%20AppKit-orange)
 ![License](https://img.shields.io/badge/License-MIT-green)
 
-[다운로드](https://github.com/hulryung/HangulKeyChanger/releases/latest) · [웹사이트](https://hkc.hulryung.com) · [English](README_EN.md)
+[다운로드](https://github.com/hulryung/HangulKeyChanger/releases/latest) · [웹사이트](https://hkc.hulryung.com) · [설정 가이드](https://hkc.hulryung.com/guide/) · [English](README_EN.md)
 
 </div>
 
@@ -48,6 +48,17 @@
 | **기존 입력기 유지** | 새 입력기를 설치하지 않고 macOS에 등록된 입력 소스를 전환합니다. |
 | **한국어·영어 지원** | 앱의 KO / EN 버튼으로 표시 언어를 바꿀 수 있습니다. |
 | **무료·오픈소스** | MIT 라이선스로 소스를 공개합니다. 자유롭게 사용하고 수정할 수 있습니다. |
+
+### 다른 방법과 비교
+
+| 방법 | 설정 | 상주 프로세스 | 추가 권한·드라이버 | 참고 |
+| --- | --- | --- | --- | --- |
+| **한영딱** | 클릭 2번 | 없음 | 없음 (로그인 항목만) | 선택한 키는 한영 전용이 됩니다. |
+| hidutil 직접 설정 | 터미널 + plist 작성 | 없음 | 없음 | 한영딱이 대신 해 주는 작업입니다. [직접 하는 방법](https://hkc.hulryung.com/guide/) |
+| Karabiner-Elements | 앱 설치 후 규칙 추가 | 있음 | 드라이버 확장·입력 모니터링 | 짧게/길게 누르기 구분 등 훨씬 다양한 규칙을 쓸 수 있습니다. |
+| macOS 기본 설정 | 시스템 설정 | 없음 | 없음 | 단일 키로는 Caps Lock 또는 지구본(fn) 키만 지정할 수 있습니다. |
+
+오른쪽 Command를 짧게 누를 때만 한영 전환으로 쓰고 싶다면 Karabiner-Elements가 맞습니다. 키 하나를 한영 전용으로 써도 괜찮다면 한영딱이 가장 가볍습니다.
 
 ### 메모리를 계속 차지하지 않는 이유
 
@@ -193,7 +204,7 @@ xcodebuild -project HangulCommandApp.xcodeproj \
 
 위 명령은 개발용 서명 없는 빌드입니다. 배포용 서명·공증 절차는 [빌드 가이드](BUILD.md), 이름 변경에 따른 릴리스 준비는 [전환 안내](notes/REBRANDING.md)를 참고하세요.
 
-버그 제보, 키보드 호환성 공유, 문서 개선, 코드 기여 모두 환영합니다. 변경 이력과 배포 파일은 [Releases](https://github.com/hulryung/HangulKeyChanger/releases)에서 확인할 수 있습니다.
+버그 제보, 키보드 호환성 공유, 문서 개선, 코드 기여 모두 환영합니다. 도움이 되었다면 ⭐ Star를 눌러 주세요. 같은 불편을 겪는 분들이 이 저장소를 찾는 데 도움이 됩니다. 변경 이력과 배포 파일은 [Releases](https://github.com/hulryung/HangulKeyChanger/releases)에서 확인할 수 있습니다.
 
 ## 라이선스와 링크
 
