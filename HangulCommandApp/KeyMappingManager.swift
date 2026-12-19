@@ -15,6 +15,84 @@ struct KeyInfo: Equatable {
     }
 }
 
+// MARK: - hidutil Mapping List
+
+struct HIDMapping: Equatable {
+    let src: UInt64
+    let dst: UInt64
+}
+
+/// Pure helpers for reading and merging the hidutil `UserKeyMapping` list,
+/// so mappings created by the user or other tools are kept intact.
+enum HIDMappingList {
+    static let f18: UInt64 = 0x70000006D
+
+    static func usage(forKeyCode code: UInt32) -> UInt64 {
+        0x700000000 | UInt64(code)
+    }
+
+    /// Parses `hidutil property --get UserKeyMapping` output. The list is printed
+    /// once per HID service; the result is the union, de-duplicated by source key.
+    static func parse(_ output: String) -> [HIDMapping] {
+        var result: [HIDMapping] = []
+        var seen = Set<UInt64>()
+        guard let block = try? NSRegularExpression(pattern: "\\{[^{}]*\\}") else { return [] }
+        let range = NSRange(output.startIndex..., in: output)
+        for match in block.matches(in: output, range: range) {
+            guard let r = Range(match.range, in: output) else { continue }
+            let body = String(output[r])
+            guard let src = number(after: "HIDKeyboardModifierMappingSrc", in: body),
+                  let dst = number(after: "HIDKeyboardModifierMappingDst", in: body),
+                  seen.insert(src).inserted else { continue }
+            result.append(HIDMapping(src: src, dst: dst))
+        }
+        return result
+    }
+
+    private static func number(after key: String, in body: String) -> UInt64? {
+        guard let regex = try? NSRegularExpression(pattern: key + "\"?\\s*[=:]\\s*(0[xX][0-9a-fA-F]+|[0-9]+)"),
+              let match = regex.firstMatch(in: body, range: NSRange(body.startIndex..., in: body)),
+              let r = Range(match.range(at: 1), in: body) else { return nil }
+        let text = String(body[r])
+        if text.lowercased().hasPrefix("0x") {
+            return UInt64(text.dropFirst(2), radix: 16)
+        }
+        return UInt64(text)
+    }
+
+    static func json(_ mappings: [HIDMapping]) -> String {
+        let items = mappings.map {
+            String(format: "{\"HIDKeyboardModifierMappingSrc\":0x%llx,\"HIDKeyboardModifierMappingDst\":0x%llx}", $0.src, $0.dst)
+        }
+        return "{\"UserKeyMapping\":[" + items.joined(separator: ",") + "]}"
+    }
+
+    /// Removes this app's entry (`appliedSrc` → F18). If that key had another
+    /// mapping before the app replaced it, `displacedDst` puts it back.
+    static func removingOurs(from list: [HIDMapping], appliedSrc: UInt64, displacedDst: UInt64?) -> [HIDMapping] {
+        var result = list.filter { !($0.src == appliedSrc && $0.dst == f18) }
+        if let displacedDst, !result.contains(where: { $0.src == appliedSrc }) {
+            result.append(HIDMapping(src: appliedSrc, dst: displacedDst))
+        }
+        return result
+    }
+
+    /// Adds `src` → F18, keeping every other entry. Returns the destination of a
+    /// mapping that was already set on `src`, if any, so it can be restored later.
+    static func addingOurs(to list: [HIDMapping], src: UInt64) -> (list: [HIDMapping], displacedDst: UInt64?) {
+        let displaced = list.first { $0.src == src && $0.dst != f18 }?.dst
+        var result = list.filter { $0.src != src }
+        result.append(HIDMapping(src: src, dst: f18))
+        return (result, displaced)
+    }
+}
+
+/// What enabling will change, shown to the user before it happens.
+struct EnablePreview {
+    let otherMappingCount: Int
+    let replacesExistingMapping: Bool
+}
+
 // MARK: - Key Code Converter
 
 struct KeyCodeConverter {
@@ -109,6 +187,14 @@ class KeyMappingManager: ObservableObject {
     @Published var capturedKeyInfo: KeyInfo?
 
     private var keyMonitor: Any?
+    private var mappingsBeforeCapture: [HIDMapping]?
+
+    private enum DefaultsKey {
+        static let appliedSrc = "appliedHIDSrc"
+        static let displacedDst = "displacedHIDDst"
+        static let displacedBootTime = "displacedBootTime"
+        static let savedHotkey = "savedInputSourceHotkey"
+    }
 
     private init() {
         sourceKeyInfo = Self.loadSourceKey()
@@ -141,11 +227,12 @@ class KeyMappingManager: ObservableObject {
     func startKeyCapture() {
         capturedKeyInfo = nil
 
-        // Temporarily clear hidutil mapping so we detect physical keys
-        _ = try? executeProcess("/usr/bin/hidutil", arguments: [
-            "property", "--set",
-            "{\"UserKeyMapping\":[]}"
-        ])
+        // Temporarily clear hidutil mapping so we detect physical keys.
+        // The current list is put back in stopKeyCapture().
+        if mappingsBeforeCapture == nil {
+            mappingsBeforeCapture = readCurrentMappings()
+        }
+        writeMappings([])
 
         keyMonitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .flagsChanged]) { [weak self] event in
             if let keyInfo = KeyCodeConverter.extractKeyInfo(from: event) {
@@ -168,7 +255,11 @@ class KeyMappingManager: ObservableObject {
             keyMonitor = nil
         }
 
-        // Restore hidutil mapping if it was enabled
+        // Put back the mappings that were active before capture
+        if let saved = mappingsBeforeCapture {
+            mappingsBeforeCapture = nil
+            writeMappings(saved)
+        }
         if isMappingEnabled {
             applyHidutil()
         }
@@ -176,10 +267,79 @@ class KeyMappingManager: ObservableObject {
 
     // MARK: - Mapping Operations
 
+    private var sourceUsage: UInt64 {
+        HIDMappingList.usage(forKeyCode: sourceKeyInfo.hidUsageCode)
+    }
+
+    /// The source key this app last mapped. Versions before 2.5.0 did not record it.
+    private var appliedUsage: UInt64 {
+        (UserDefaults.standard.object(forKey: DefaultsKey.appliedSrc) as? NSNumber)?.uint64Value ?? sourceUsage
+    }
+
+    /// hidutil mappings do not survive a restart, so a replaced mapping is only
+    /// worth restoring within the boot session in which it was recorded.
+    private var displacedDst: UInt64? {
+        let defaults = UserDefaults.standard
+        guard let dst = (defaults.object(forKey: DefaultsKey.displacedDst) as? NSNumber)?.uint64Value,
+              defaults.double(forKey: DefaultsKey.displacedBootTime) == Self.bootTime else { return nil }
+        return dst
+    }
+
+    private static let bootTime: Double = {
+        var tv = timeval()
+        var size = MemoryLayout<timeval>.size
+        var mib: [Int32] = [CTL_KERN, KERN_BOOTTIME]
+        guard sysctl(&mib, 2, &tv, &size, nil, 0) == 0 else { return 0 }
+        return Double(tv.tv_sec)
+    }()
+
+    private func readCurrentMappings() -> [HIDMapping] {
+        guard let data = try? executeProcess("/usr/bin/hidutil", arguments: ["property", "--get", "UserKeyMapping"]),
+              let output = String(data: data, encoding: .utf8) else { return [] }
+        return HIDMappingList.parse(output)
+    }
+
+    private func writeMappings(_ mappings: [HIDMapping]) {
+        _ = try? executeProcess("/usr/bin/hidutil", arguments: ["property", "--set", HIDMappingList.json(mappings)])
+    }
+
+    /// The current list without this app's entry, with any mapping it replaced put back.
+    private func mappingsWithoutOurs() -> [HIDMapping] {
+        HIDMappingList.removingOurs(from: readCurrentMappings(), appliedSrc: appliedUsage, displacedDst: displacedDst)
+    }
+
+    /// Adds this app's mapping to the existing list instead of replacing the list.
     func applyHidutil() {
-        let srcHex = sourceKeyInfo.fullHIDHex
-        let arg = "{\"UserKeyMapping\":[{\"HIDKeyboardModifierMappingSrc\":\(srcHex),\"HIDKeyboardModifierMappingDst\":0x70000006d}]}"
-        _ = try? executeProcess("/usr/bin/hidutil", arguments: ["property", "--set", arg])
+        let merged = HIDMappingList.addingOurs(to: mappingsWithoutOurs(), src: sourceUsage)
+        writeMappings(merged.list)
+
+        let defaults = UserDefaults.standard
+        defaults.set(NSNumber(value: sourceUsage), forKey: DefaultsKey.appliedSrc)
+        if let displaced = merged.displacedDst {
+            defaults.set(NSNumber(value: displaced), forKey: DefaultsKey.displacedDst)
+            defaults.set(Self.bootTime, forKey: DefaultsKey.displacedBootTime)
+        } else {
+            defaults.removeObject(forKey: DefaultsKey.displacedDst)
+            defaults.removeObject(forKey: DefaultsKey.displacedBootTime)
+        }
+    }
+
+    /// Removes only this app's mapping and leaves the rest of the list alone.
+    private func removeHidutil() {
+        writeMappings(mappingsWithoutOurs())
+        let defaults = UserDefaults.standard
+        defaults.removeObject(forKey: DefaultsKey.appliedSrc)
+        defaults.removeObject(forKey: DefaultsKey.displacedDst)
+        defaults.removeObject(forKey: DefaultsKey.displacedBootTime)
+    }
+
+    /// Describes what enabling will change, without changing anything.
+    func enablePreview() -> EnablePreview {
+        let base = mappingsWithoutOurs()
+        return EnablePreview(
+            otherMappingCount: base.filter { $0.src != sourceUsage }.count,
+            replacesExistingMapping: base.contains { $0.src == sourceUsage }
+        )
     }
 
     func checkCurrentStatus() async {
@@ -188,10 +348,8 @@ class KeyMappingManager: ObservableObject {
 
         let savedEnabled = UserDefaults.standard.bool(forKey: "mappingEnabled")
 
-        var hidutilActive = false
-        if let data = try? executeProcess("/usr/bin/hidutil", arguments: ["property", "--get", "UserKeyMapping"]),
-           let output = String(data: data, encoding: .utf8) {
-            hidutilActive = output.contains("HIDKeyboardModifierMappingSrc")
+        let hidutilActive = readCurrentMappings().contains {
+            $0.src == sourceUsage && $0.dst == HIDMappingList.f18
         }
 
         isMappingEnabled = savedEnabled && hidutilActive
@@ -228,14 +386,11 @@ class KeyMappingManager: ObservableObject {
         isLoading = true
         errorMessage = nil
 
-        // Clear hidutil mapping
-        _ = try? executeProcess("/usr/bin/hidutil", arguments: [
-            "property", "--set",
-            "{\"UserKeyMapping\":[]}"
-        ])
+        // Remove only our hidutil mapping
+        removeHidutil()
 
-        // Restore default input source shortcut
-        restoreDefaultInputSourceShortcut()
+        // Restore the input source shortcut that was set before enabling
+        restoreInputSourceShortcut()
 
         // Unregister login item
         try? await SMAppService.mainApp.unregister()
@@ -250,7 +405,28 @@ class KeyMappingManager: ObservableObject {
 
     // MARK: - Input Source Shortcut
 
+    private static let f18HotkeyParameters = [65535, 79, 8388608]
+
+    /// Symbolic hotkey 60 is "Select the previous input source".
+    private func currentInputSourceHotkey() -> [String: Any]? {
+        UserDefaults(suiteName: "com.apple.symbolichotkeys")?
+            .dictionary(forKey: "AppleSymbolicHotKeys")?["60"] as? [String: Any]
+    }
+
+    private func isF18Hotkey(_ hotkey: [String: Any]) -> Bool {
+        let parameters = (hotkey["value"] as? [String: Any])?["parameters"] as? [NSNumber]
+        return parameters?.map(\.intValue) == Self.f18HotkeyParameters
+    }
+
+    /// Remembers the user's shortcut so disabling can put it back.
+    private func saveInputSourceShortcutIfNeeded() {
+        guard let hotkey = currentInputSourceHotkey(), !isF18Hotkey(hotkey),
+              let data = try? PropertyListSerialization.data(fromPropertyList: hotkey, format: .xml, options: 0) else { return }
+        UserDefaults.standard.set(data, forKey: DefaultsKey.savedHotkey)
+    }
+
     private func setF18AsInputSourceShortcut() {
+        saveInputSourceShortcutIfNeeded()
         _ = try? executeProcess("/usr/bin/defaults", arguments: [
             "write", "com.apple.symbolichotkeys",
             "AppleSymbolicHotKeys", "-dict-add", "60",
@@ -262,11 +438,21 @@ class KeyMappingManager: ObservableObject {
         )
     }
 
-    private func restoreDefaultInputSourceShortcut() {
+    /// Restores the shortcut saved when enabling, or Control+Space (the macOS
+    /// default) if there was nothing to save.
+    private func restoreInputSourceShortcut() {
+        var fragment = "<dict><key>enabled</key><true/><key>value</key><dict><key>parameters</key><array><integer>32</integer><integer>49</integer><integer>262144</integer></array><key>type</key><string>standard</string></dict></dict>"
+        if let data = UserDefaults.standard.data(forKey: DefaultsKey.savedHotkey),
+           let xml = String(data: data, encoding: .utf8),
+           let start = xml.range(of: "<dict>"),
+           let end = xml.range(of: "</dict>", options: .backwards) {
+            fragment = String(xml[start.lowerBound..<end.upperBound])
+        }
+        UserDefaults.standard.removeObject(forKey: DefaultsKey.savedHotkey)
         _ = try? executeProcess("/usr/bin/defaults", arguments: [
             "write", "com.apple.symbolichotkeys",
             "AppleSymbolicHotKeys", "-dict-add", "60",
-            "<dict><key>enabled</key><true/><key>value</key><dict><key>parameters</key><array><integer>32</integer><integer>49</integer><integer>262144</integer></array><key>type</key><string>standard</string></dict></dict>"
+            fragment
         ])
         _ = try? executeProcess(
             "/System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings",

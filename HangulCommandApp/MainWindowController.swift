@@ -618,12 +618,35 @@ class MainViewController: NSViewController {
                     showErrorAlert(L("error.disable"))
                 }
             } else {
+                guard await confirmEnable() else { return }
                 let success = await manager.enableMapping()
                 if !success {
                     showErrorAlert(L("error.enable"))
                 }
             }
         }
+    }
+
+    /// Tells the user what enabling will change before anything is changed.
+    private func confirmEnable() async -> Bool {
+        guard let window = view.window else { return true }
+        let preview = manager.enablePreview()
+
+        var lines = [L("confirm.enable.key"), L("confirm.enable.shortcut")]
+        if preview.replacesExistingMapping {
+            lines.append(L("confirm.enable.replaces"))
+        }
+        if preview.otherMappingCount > 0 {
+            lines.append(String(format: L("confirm.enable.others"), preview.otherMappingCount))
+        }
+
+        let alert = NSAlert()
+        alert.messageText = String(format: L("confirm.enable.title"), manager.sourceKeyInfo.displayName)
+        alert.informativeText = lines.joined(separator: "\n\n")
+        alert.alertStyle = .informational
+        alert.addButton(withTitle: L("button.enable"))
+        alert.addButton(withTitle: L("button.cancel"))
+        return await alert.beginSheetModal(for: window) == .alertFirstButtonReturn
     }
 
     @objc private func changeKeyTapped() {

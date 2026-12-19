@@ -528,6 +528,86 @@
           }
         }
       }
+    },
+    "confirm.enable.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use %@ as the Korean/English key?"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 키를 한영 전환키로 설정할까요?"
+          }
+        }
+      }
+    },
+    "confirm.enable.key" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This key will only switch input sources. Its original function is unavailable until you disable the mapping."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 키는 한영 전환 전용이 됩니다. 비활성화할 때까지 원래 기능은 사용할 수 없습니다."
+          }
+        }
+      }
+    },
+    "confirm.enable.shortcut" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The “Select the previous input source” shortcut changes to F18. Disabling puts your current shortcut back."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘이전 입력 소스 선택’ 단축키가 F18로 바뀝니다. 비활성화하면 지금 쓰는 단축키로 되돌립니다."
+          }
+        }
+      }
+    },
+    "confirm.enable.replaces" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This key already has a key mapping. It is replaced while enabled and put back when you disable."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 키에는 이미 다른 키 매핑이 있습니다. 활성화 중에는 한영 전환으로 대체되고, 비활성화하면 되돌립니다."
+          }
+        }
+      }
+    },
+    "confirm.enable.others" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your %d other key mapping(s) stay as they are."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이미 설정된 다른 키 매핑 %d개는 그대로 유지됩니다."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

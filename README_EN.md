@@ -84,7 +84,7 @@ The key mapping continues to work even after you quit the app. It is automatical
 - Add Korean and English input sources first. The app uses macOS’s “Select the previous input source” shortcut.
 - The selected key becomes a dedicated toggle. Use Left Command for shortcuts if you remap Right Command. Separate tap/hold actions are not supported.
 - This does not replace your input method or guarantee a fix for switching lag or text composition issues.
-- This version replaces existing `hidutil` user mappings. Disabling clears that list and sets the input shortcut to Control+Space; previous custom settings are not automatically restored.
+- From v2.5.0, existing `hidutil` user mappings are kept: the app adds only its own entry, tells you what will change before enabling, and on disable removes only that entry and puts back your previous input source shortcut. v2.4.0 and earlier replace the mapping list, clear it on disable and set the shortcut to Control+Space.
 - If switching stops after login, check that the login item is allowed and reopen the app.
 
 ## Share your keyboard setup

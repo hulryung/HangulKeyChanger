@@ -32,7 +32,12 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         if isLoginLaunch {
             logger.notice("Login launch - mapping applied, quitting silently")
             NSApp.setActivationPolicy(.prohibited)
-            DispatchQueue.main.async {
+            // Another login script may set its own hidutil mappings after ours and
+            // replace the list. Merge once more a few seconds later, then quit.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 5) {
+                if UserDefaults.standard.bool(forKey: "mappingEnabled") {
+                    manager.applyHidutil()
+                }
                 NSApp.terminate(nil)
             }
             return
