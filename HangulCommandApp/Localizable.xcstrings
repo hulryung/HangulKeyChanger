@@ -608,6 +608,54 @@
           }
         }
       }
+    },
+    "instant.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch instantly, even on a long press"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "길게 눌러도 즉시 전환"
+          }
+        }
+      }
+    },
+    "instant.note" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HanTtak keeps running in the background while this is on. If you quit the app, the switch key stops working."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "켜면 한영딱이 백그라운드에서 계속 실행됩니다. 앱을 종료하면 전환 키가 동작하지 않습니다."
+          }
+        }
+      }
+    },
+    "error.loginItem" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enabled, but HanTtak could not be added to Login Items, so it will not be applied automatically at the next login. (%@)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "활성화했지만 로그인 항목에 등록하지 못했습니다. 다음 로그인 때 자동으로 적용되지 않습니다. (%@)"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

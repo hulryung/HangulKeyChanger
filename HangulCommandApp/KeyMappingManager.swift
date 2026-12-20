@@ -26,6 +26,11 @@ struct HIDMapping: Equatable {
 /// so mappings created by the user or other tools are kept intact.
 enum HIDMappingList {
     static let f18: UInt64 = 0x70000006D
+    static let f19: UInt64 = 0x70000006E
+
+    /// Destinations this app maps the switch key to: F18 for the macOS
+    /// shortcut, F19 for instant mode (see `InputSourceSwitcher`).
+    static let ours: Set<UInt64> = [f18, f19]
 
     static func usage(forKeyCode code: UInt32) -> UInt64 {
         0x700000000 | UInt64(code)
@@ -67,22 +72,22 @@ enum HIDMappingList {
         return "{\"UserKeyMapping\":[" + items.joined(separator: ",") + "]}"
     }
 
-    /// Removes this app's entry (`appliedSrc` → F18). If that key had another
+    /// Removes this app's entry (`appliedSrc` → F18/F19). If that key had another
     /// mapping before the app replaced it, `displacedDst` puts it back.
     static func removingOurs(from list: [HIDMapping], appliedSrc: UInt64, displacedDst: UInt64?) -> [HIDMapping] {
-        var result = list.filter { !($0.src == appliedSrc && $0.dst == f18) }
+        var result = list.filter { !($0.src == appliedSrc && ours.contains($0.dst)) }
         if let displacedDst, !result.contains(where: { $0.src == appliedSrc }) {
             result.append(HIDMapping(src: appliedSrc, dst: displacedDst))
         }
         return result
     }
 
-    /// Adds `src` → F18, keeping every other entry. Returns the destination of a
+    /// Adds `src` → `dst`, keeping every other entry. Returns the destination of a
     /// mapping that was already set on `src`, if any, so it can be restored later.
-    static func addingOurs(to list: [HIDMapping], src: UInt64) -> (list: [HIDMapping], displacedDst: UInt64?) {
-        let displaced = list.first { $0.src == src && $0.dst != f18 }?.dst
+    static func addingOurs(to list: [HIDMapping], src: UInt64, dst: UInt64) -> (list: [HIDMapping], displacedDst: UInt64?) {
+        let displaced = list.first { $0.src == src && !ours.contains($0.dst) }?.dst
         var result = list.filter { $0.src != src }
-        result.append(HIDMapping(src: src, dst: f18))
+        result.append(HIDMapping(src: src, dst: dst))
         return (result, displaced)
     }
 }
@@ -185,6 +190,9 @@ class KeyMappingManager: ObservableObject {
     @Published var errorMessage: String?
     @Published var sourceKeyInfo: KeyInfo
     @Published var capturedKeyInfo: KeyInfo?
+    /// Instant mode: the app stays running and switches on key down, so a long
+    /// press works too. Off by default; the macOS shortcut handles the key then.
+    @Published var isInstantSwitchEnabled: Bool
 
     private var keyMonitor: Any?
     private var mappingsBeforeCapture: [HIDMapping]?
@@ -194,10 +202,12 @@ class KeyMappingManager: ObservableObject {
         static let displacedDst = "displacedHIDDst"
         static let displacedBootTime = "displacedBootTime"
         static let savedHotkey = "savedInputSourceHotkey"
+        static let instantSwitch = "instantSwitchEnabled"
     }
 
     private init() {
         sourceKeyInfo = Self.loadSourceKey()
+        isInstantSwitchEnabled = UserDefaults.standard.bool(forKey: DefaultsKey.instantSwitch)
         cleanupLegacyLaunchAgent()
         Task { await checkCurrentStatus() }
     }
@@ -271,6 +281,33 @@ class KeyMappingManager: ObservableObject {
         HIDMappingList.usage(forKeyCode: sourceKeyInfo.hidUsageCode)
     }
 
+    private var targetUsage: UInt64 {
+        isInstantSwitchEnabled ? HIDMappingList.f19 : HIDMappingList.f18
+    }
+
+    /// True when the app has to stay running for the switch key to work.
+    var needsToStayRunning: Bool {
+        isInstantSwitchEnabled && UserDefaults.standard.bool(forKey: "mappingEnabled")
+    }
+
+    func setInstantSwitch(_ enabled: Bool) {
+        isInstantSwitchEnabled = enabled
+        UserDefaults.standard.set(enabled, forKey: DefaultsKey.instantSwitch)
+        if isMappingEnabled {
+            applyHidutil()
+        }
+        syncInstantSwitcher()
+    }
+
+    /// Starts or stops the in-app switcher to match the current settings.
+    func syncInstantSwitcher() {
+        if needsToStayRunning {
+            InputSourceSwitcher.shared.start()
+        } else {
+            InputSourceSwitcher.shared.stop()
+        }
+    }
+
     /// The source key this app last mapped. Versions before 2.5.0 did not record it.
     private var appliedUsage: UInt64 {
         (UserDefaults.standard.object(forKey: DefaultsKey.appliedSrc) as? NSNumber)?.uint64Value ?? sourceUsage
@@ -310,7 +347,7 @@ class KeyMappingManager: ObservableObject {
 
     /// Adds this app's mapping to the existing list instead of replacing the list.
     func applyHidutil() {
-        let merged = HIDMappingList.addingOurs(to: mappingsWithoutOurs(), src: sourceUsage)
+        let merged = HIDMappingList.addingOurs(to: mappingsWithoutOurs(), src: sourceUsage, dst: targetUsage)
         writeMappings(merged.list)
 
         let defaults = UserDefaults.standard
@@ -349,10 +386,11 @@ class KeyMappingManager: ObservableObject {
         let savedEnabled = UserDefaults.standard.bool(forKey: "mappingEnabled")
 
         let hidutilActive = readCurrentMappings().contains {
-            $0.src == sourceUsage && $0.dst == HIDMappingList.f18
+            $0.src == sourceUsage && $0.dst == targetUsage
         }
 
         isMappingEnabled = savedEnabled && hidutilActive
+        syncInstantSwitcher()
         isLoading = false
     }
 
@@ -360,26 +398,27 @@ class KeyMappingManager: ObservableObject {
         isLoading = true
         errorMessage = nil
 
+        // Apply hidutil immediately
+        applyHidutil()
+
+        // Set F18 as input source shortcut
+        setF18AsInputSourceShortcut()
+
+        // Save state
+        UserDefaults.standard.set(true, forKey: "mappingEnabled")
+
+        // Register as login item. The mapping already works at this point, so a
+        // failure here only means it is not re-applied at the next login.
+        var loginItemError: String?
         do {
-            // Apply hidutil immediately
-            applyHidutil()
-
-            // Set F18 as input source shortcut
-            setF18AsInputSourceShortcut()
-
-            // Register as login item
             try SMAppService.mainApp.register()
-
-            // Save state
-            UserDefaults.standard.set(true, forKey: "mappingEnabled")
-
-            await checkCurrentStatus()
-            return true
         } catch {
-            errorMessage = error.localizedDescription
-            isLoading = false
-            return false
+            loginItemError = String(format: LanguageManager.shared.localized("error.loginItem"), error.localizedDescription)
         }
+
+        await checkCurrentStatus()
+        errorMessage = loginItemError
+        return isMappingEnabled
     }
 
     func disableMapping() async -> Bool {
@@ -397,6 +436,7 @@ class KeyMappingManager: ObservableObject {
 
         // Clear state
         UserDefaults.standard.set(false, forKey: "mappingEnabled")
+        syncInstantSwitcher()
 
         isMappingEnabled = false
         isLoading = false

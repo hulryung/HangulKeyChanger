@@ -8,7 +8,7 @@ private let logger = Logger(subsystem: "com.hangulcommand.app", category: "AppDe
 class AppDelegate: NSObject, NSApplicationDelegate {
     private(set) var windowController: MainWindowController!
 
-    nonisolated static func main() {
+    static func main() {
         let app = NSApplication.shared
         let delegate = AppDelegate()
         app.delegate = delegate
@@ -24,33 +24,44 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         if UserDefaults.standard.bool(forKey: "mappingEnabled") {
             manager.applyHidutil()
         }
+        manager.syncInstantSwitcher()
+
+        setupMainMenu()
 
         // Detect login item launch
         let event = NSAppleEventManager.shared().currentAppleEvent
         let isLoginLaunch = event?.paramDescriptor(forKeyword: keyAEPropData)?.enumCodeValue == keyAELaunchedAsLogInItem
 
         if isLoginLaunch {
-            logger.notice("Login launch - mapping applied, quitting silently")
-            NSApp.setActivationPolicy(.prohibited)
+            // Instant mode needs the app running; otherwise apply and quit.
+            let stayRunning = manager.needsToStayRunning
+            logger.notice("Login launch - mapping applied, \(stayRunning ? "staying in background" : "quitting silently")")
+            NSApp.setActivationPolicy(stayRunning ? .accessory : .prohibited)
             // Another login script may set its own hidutil mappings after ours and
-            // replace the list. Merge once more a few seconds later, then quit.
+            // replace the list. Merge once more a few seconds later.
             DispatchQueue.main.asyncAfter(deadline: .now() + 5) {
                 if UserDefaults.standard.bool(forKey: "mappingEnabled") {
                     manager.applyHidutil()
                 }
-                NSApp.terminate(nil)
+                if !manager.needsToStayRunning && self.windowController == nil {
+                    NSApp.terminate(nil)
+                }
             }
             return
         }
 
-        // Setup menu bar
-        setupMainMenu()
-
         // Normal launch - show window
-        windowController = MainWindowController(viewController: MainViewController())
-        windowController.showAndActivate()
+        showMainWindow()
 
         logger.notice("applicationDidFinishLaunching done")
+    }
+
+    private func showMainWindow() {
+        NSApp.setActivationPolicy(.regular)
+        if windowController == nil {
+            windowController = MainWindowController(viewController: MainViewController())
+        }
+        windowController.showAndActivate()
     }
 
     // MARK: - Menu Bar
@@ -116,13 +127,17 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
         if !flag {
-            windowController?.showAndActivate()
+            showMainWindow()
         }
         return true
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
-        return true
+        // In instant mode the app keeps running without a window or Dock icon.
+        // Opening the app again brings the window back.
+        guard KeyMappingManager.shared.needsToStayRunning else { return true }
+        NSApp.setActivationPolicy(.accessory)
+        return false
     }
 
     func applicationWillTerminate(_ aNotification: Notification) {

@@ -136,7 +136,7 @@ rm ~/Library/LaunchAgents/com.local.hangulkey.plist</code></pre>
     <ol>
       <li>앱을 열고 전환키를 고릅니다. 기본값은 오른쪽 Command이고, <em>변경</em>을 누른 뒤 원하는 키를 직접 눌러 바꿀 수 있습니다.</li>
       <li><em>활성화</em>를 누릅니다.</li>
-      <li>앱을 종료합니다. 매핑은 macOS가 처리하므로 앱을 켜 둘 필요가 없습니다.</li>
+      <li>앱을 종료합니다. 매핑은 macOS가 처리하므로 앱을 켜 둘 필요가 없습니다. (길게 눌러도 전환되는 “즉시 전환” 옵션을 켠 경우에는 앱이 백그라운드에서 계속 실행됩니다.)</li>
     </ol>
 <pre><code>brew install --cask hulryung/tap/hangulkeychanger</code></pre>
     <p>또는 <a href="https://github.com/hulryung/HangulKeyChanger/releases/latest">Releases</a>에서 DMG를 받으세요. 현재 배포 버전은 이전 이름인 Hangul Key Changer로 설치됩니다. macOS 14 Sonoma 이상이 필요합니다.</p>
@@ -145,7 +145,7 @@ rm ~/Library/LaunchAgents/com.local.hangulkey.plist</code></pre>
     <div class="scroll">
       <table>
         <tr><th>방법</th><th>설정</th><th>상주 프로세스</th><th>추가 권한·드라이버</th><th>참고</th></tr>
-        <tr><td>한영딱</td><td>클릭 2번</td><td>없음</td><td>없음 (로그인 항목만)</td><td>선택한 키는 한영 전용이 됩니다</td></tr>
+        <tr><td>한영딱</td><td>클릭 2번</td><td>없음 (즉시 전환 옵션을 켜면 있음)</td><td>없음 (로그인 항목만)</td><td>선택한 키는 한영 전용이 됩니다</td></tr>
         <tr><td>hidutil 직접 설정</td><td>터미널 + plist 작성</td><td>없음</td><td>없음</td><td>위 3단계와 동일한 결과</td></tr>
         <tr><td>Karabiner-Elements</td><td>앱 설치 후 규칙 추가</td><td>있음</td><td>드라이버 확장·입력 모니터링</td><td>짧게/길게 누르기 구분 등 훨씬 다양한 규칙 가능</td></tr>
         <tr><td>macOS 기본 설정</td><td>시스템 설정</td><td>없음</td><td>없음</td><td>단일 키로는 Caps Lock 또는 지구본(fn) 키만 지정 가능</td></tr>

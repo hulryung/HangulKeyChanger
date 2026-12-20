@@ -33,7 +33,7 @@ Switching between Korean and English on macOS has always been awkward:
 
 [Karabiner-Elements](https://karabiner-elements.pqrs.org/) is a general-purpose tool for advanced remapping. This project focuses on assigning one dedicated input toggle key.
 
-**HanTtak** takes a different approach — it uses only the built-in macOS `hidutil` command. No drivers, no kernel extensions, no background daemons. Lightweight and safe.
+**HanTtak** takes a different approach — it uses only the built-in macOS `hidutil` command. No drivers, no kernel extensions, and by default no background process. Lightweight and safe.
 
 ## Features
 
@@ -41,6 +41,7 @@ Switching between Korean and English on macOS has always been awkward:
 - **One-click setup** — A single button configures both key mapping and system shortcut, no admin password required
 - **Persists after reboot** — Registered as a login item, applied automatically at boot
 - **No app needed after setup** — Close the app and the key mapping keeps working
+- **Optional instant switch** (v2.6.0+) — Switches the moment the key goes down, even on a long press. HanTtak keeps running in the background while this option is on
 - **Bilingual UI** — Switch between Korean and English instantly with the KO/EN toggle
 - **No special permissions** — Works without drivers, kernel extensions, or accessibility permissions
 
@@ -79,12 +80,29 @@ The app is signed with Developer ID and notarized by Apple — no security warni
 
 The key mapping continues to work even after you quit the app. It is automatically reapplied after a reboot.
 
+### Instant switch (optional)
+
+By default the key switches only on a short tap. A long press is ignored, because the macOS input source shortcut does not switch on a long press.
+
+From v2.6.0 you can turn on **“Switch instantly, even on a long press”** in the app. The key then switches the moment it goes down.
+
+| | Default | Instant switch |
+| --- | --- | --- |
+| Switches | On a short tap | The moment the key goes down |
+| Long press | Ignored | Switches |
+| HanTtak process | Not needed after setup | Keeps running in the background |
+| Accessibility / Input Monitoring | Not needed | Not needed |
+
+- With the option on, closing the window hides the Dock icon and leaves the app running. Open the app again to show the window.
+- If you quit the app with `⌘Q` while the option is on, **the switch key stops working** until you open the app again.
+- If the login item is allowed, the app starts without a window at login.
+
 ## Before installing
 
 - Add Korean and English input sources first. The app uses macOS’s “Select the previous input source” shortcut.
-- The selected key becomes a dedicated toggle. Use Left Command for shortcuts if you remap Right Command. Separate tap/hold actions are not supported.
+- The selected key becomes a dedicated toggle. Use Left Command for shortcuts if you remap Right Command. Separate tap/hold actions are not supported. By default a long press does not switch; turn on the instant switch option if you want it to.
 - This does not replace your input method or guarantee a fix for switching lag or text composition issues.
-- From v2.5.0, existing `hidutil` user mappings are kept: the app adds only its own entry, tells you what will change before enabling, and on disable removes only that entry and puts back your previous input source shortcut. v2.4.0 and earlier replace the mapping list, clear it on disable and set the shortcut to Control+Space.
+- From v2.6.0, existing `hidutil` user mappings are kept: the app adds only its own entry, tells you what will change before enabling, and on disable removes only that entry and puts back your previous input source shortcut. v2.4.0 and earlier replace the mapping list, clear it on disable and set the shortcut to Control+Space.
 - If switching stops after login, check that the login item is allowed and reopen the app.
 
 ## Share your keyboard setup
@@ -111,7 +129,9 @@ HanTtak operates in three steps:
 2. **System shortcut**: Sets the "Select previous input source" shortcut to F18 via symbolic hotkeys
 3. **Persistence**: Registers as a login item via `SMAppService` so the mapping survives reboots
 
-No external drivers or kernel extensions. No background daemon running. Just native macOS mechanisms.
+With the instant switch option on, the key is mapped to F19 instead, and HanTtak handles F19 as a global hotkey and switches the input source itself. This needs no Accessibility or Input Monitoring permission, but the app has to keep running.
+
+No external drivers or kernel extensions. No background process unless you turn on instant switch. Just native macOS mechanisms.
 
 ### Tech Stack
 

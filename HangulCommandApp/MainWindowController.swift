@@ -50,6 +50,8 @@ class MainViewController: NSViewController {
     private var statusTitleLabel: NSTextField!
     private var statusLabel: NSTextField!
     private var toggleButton: NSButton!
+    private var instantCheckbox: NSButton!
+    private var instantNoteLabel: NSTextField!
     private var errorLabel: NSTextField!
     private var cardView: NSStackView!
     private var instructionsTitleLabel: NSTextField!
@@ -88,6 +90,8 @@ class MainViewController: NSViewController {
         instructionStep1Label.stringValue = L("instructions.step1")
         instructionStep2Label.stringValue = L("instructions.step2")
         instructionNoteLabel.stringValue = L("instructions.note")
+        instantCheckbox.title = L("instant.title")
+        instantNoteLabel.stringValue = L("instant.note")
 
         // Update love message
         let loveText = NSMutableAttributedString()
@@ -162,6 +166,8 @@ class MainViewController: NSViewController {
         // 5. Error label
         errorLabel = makeLabel("", size: 11, color: .systemRed)
         errorLabel.isHidden = true
+        errorLabel.maximumNumberOfLines = 0
+        errorLabel.preferredMaxLayoutWidth = 340
         mainStack.addArrangedSubview(errorLabel)
 
         // 6. Divider + Footer (version + links)
@@ -297,6 +303,28 @@ class MainViewController: NSViewController {
 
         card.addArrangedSubview(statusRow)
         statusRow.widthAnchor.constraint(equalTo: card.widthAnchor, constant: -28).isActive = true
+
+        // Instant switch option
+        card.addArrangedSubview(makeDivider())
+
+        let instantStack = NSStackView()
+        instantStack.orientation = .vertical
+        instantStack.alignment = .leading
+        instantStack.spacing = 4
+
+        instantCheckbox = NSButton(checkboxWithTitle: L("instant.title"), target: self, action: #selector(instantSwitchChanged))
+        instantCheckbox.font = NSFont.systemFont(ofSize: 12)
+        instantCheckbox.state = manager.isInstantSwitchEnabled ? .on : .off
+
+        instantNoteLabel = makeLabel(L("instant.note"), size: 10, color: .secondaryLabelColor)
+        instantNoteLabel.maximumNumberOfLines = 0
+        instantNoteLabel.preferredMaxLayoutWidth = 300
+
+        instantStack.addArrangedSubview(instantCheckbox)
+        instantStack.addArrangedSubview(instantNoteLabel)
+
+        card.addArrangedSubview(instantStack)
+        instantStack.widthAnchor.constraint(equalTo: card.widthAnchor, constant: -28).isActive = true
 
         // Toggle button
         toggleButton = NSButton(title: L("button.enable"), target: self, action: #selector(toggleTapped))
@@ -651,6 +679,10 @@ class MainViewController: NSViewController {
 
     @objc private func changeKeyTapped() {
         showKeyCaptureSheet()
+    }
+
+    @objc private func instantSwitchChanged() {
+        manager.setInstantSwitch(instantCheckbox.state == .on)
     }
 
     // MARK: - Key Capture Sheet
