@@ -559,6 +559,13 @@ class MainViewController: NSViewController {
     // MARK: - Combine Bindings
 
     private func bindManager() {
+        manager.$isInstantSwitchEnabled
+            .receive(on: RunLoop.main)
+            .sink { [weak self] enabled in
+                self?.instantCheckbox.state = enabled ? .on : .off
+            }
+            .store(in: &cancellables)
+
         manager.$isMappingEnabled
             .receive(on: RunLoop.main)
             .sink { [weak self] enabled in
@@ -682,7 +689,12 @@ class MainViewController: NSViewController {
     }
 
     @objc private func instantSwitchChanged() {
-        manager.setInstantSwitch(instantCheckbox.state == .on)
+        let enabled = instantCheckbox.state == .on
+        if enabled && !CGPreflightPostEventAccess() && !CGRequestPostEventAccess() {
+            instantCheckbox.state = .off
+            return
+        }
+        manager.setInstantSwitch(enabled)
     }
 
     // MARK: - Key Capture Sheet

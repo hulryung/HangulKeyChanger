@@ -630,13 +630,29 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "HanTtak keeps running in the background while this is on. If you quit the app, the switch key stops working."
+            "value" : "Requires Accessibility access to send F18. After granting access, turn this on again. Keep HanTtak running in the background."
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "켜면 한영딱이 백그라운드에서 계속 실행됩니다. 앱을 종료하면 전환 키가 동작하지 않습니다."
+            "value" : "F18 입력을 보내려면 손쉬운 사용 권한이 필요합니다. 권한 허용 후 다시 체크하세요. 사용 중에는 앱을 종료하지 마세요."
+          }
+        }
+      }
+    },
+    "instant.unavailable" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Instant switching is unavailable. Using the default shortcut. Check Accessibility access and whether another app uses F19."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "즉시 전환을 사용할 수 없어 기본 방식으로 전환했습니다. 손쉬운 사용 권한과 다른 앱의 F19 사용 여부를 확인하세요."
           }
         }
       }

@@ -24,7 +24,6 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         if UserDefaults.standard.bool(forKey: "mappingEnabled") {
             manager.applyHidutil()
         }
-        manager.syncInstantSwitcher()
 
         setupMainMenu()
 

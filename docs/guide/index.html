@@ -74,7 +74,7 @@
       <li>오른쪽 Command를 키보드에 없는 키인 <strong>F18</strong>로 바꿉니다. (<code>hidutil</code>)</li>
       <li>macOS의 “이전 입력 소스 선택” 단축키를 <strong>F18</strong>로 지정합니다.</li>
     </ol>
-    <p>키 입력을 감시하는 프로그램이 계속 떠 있는 방식이 아니라 macOS 자체의 키 매핑을 바꾸는 방식이라, 접근성·입력 모니터링 권한이나 드라이버 설치가 필요하지 않습니다.</p>
+    <p>기본 방식은 macOS 자체 키 매핑을 사용하므로 별도 권한이나 드라이버가 필요 없습니다. 즉시 전환 옵션은 F18 입력을 보내기 위해 손쉬운 사용 권한이 필요합니다.</p>
 
     <h2>직접 설정하기 (3단계)</h2>
 
@@ -145,7 +145,7 @@ rm ~/Library/LaunchAgents/com.local.hangulkey.plist</code></pre>
     <div class="scroll">
       <table>
         <tr><th>방법</th><th>설정</th><th>상주 프로세스</th><th>추가 권한·드라이버</th><th>참고</th></tr>
-        <tr><td>한영딱</td><td>클릭 2번</td><td>없음 (즉시 전환 옵션을 켜면 있음)</td><td>없음 (로그인 항목만)</td><td>선택한 키는 한영 전용이 됩니다</td></tr>
+        <tr><td>한영딱</td><td>클릭 2번</td><td>없음 (즉시 전환 옵션을 켜면 있음)</td><td>즉시 전환에만 손쉬운 사용 필요</td><td>선택한 키는 한영 전용이 됩니다</td></tr>
         <tr><td>hidutil 직접 설정</td><td>터미널 + plist 작성</td><td>없음</td><td>없음</td><td>위 3단계와 동일한 결과</td></tr>
         <tr><td>Karabiner-Elements</td><td>앱 설치 후 규칙 추가</td><td>있음</td><td>드라이버 확장·입력 모니터링</td><td>짧게/길게 누르기 구분 등 훨씬 다양한 규칙 가능</td></tr>
         <tr><td>macOS 기본 설정</td><td>시스템 설정</td><td>없음</td><td>없음</td><td>단일 키로는 Caps Lock 또는 지구본(fn) 키만 지정 가능</td></tr>

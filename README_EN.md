@@ -42,7 +42,7 @@ Switching between Korean and English on macOS has always been awkward:
 - **No app needed after setup** — Close the app and the key mapping keeps working
 - **Optional instant switch** (v2.6.0+) — Switches the moment the key goes down, even on a long press. HanTtak keeps running in the background while this option is on
 - **Bilingual UI** — Switch between Korean and English instantly with the KO/EN toggle
-- **No special permissions** — Works without drivers, kernel extensions, or accessibility permissions
+- **No drivers or kernel extensions** — Only instant switch needs Accessibility access
 
 ## Install
 
@@ -90,7 +90,9 @@ From v2.6.0 you can turn on **“Switch instantly, even on a long press”** in 
 | Switches | On a short tap | The moment the key goes down |
 | Long press | Ignored | Switches |
 | HanTtak process | Not needed after setup | Keeps running in the background |
-| Accessibility / Input Monitoring | Not needed | Not needed |
+| Accessibility | Not needed | Required |
+
+- Allow HanTtak in System Settings → Privacy & Security → Accessibility, then turn the option on again. Without permission, HanTtak uses the default shortcut.
 
 - With the option on, closing the window hides the Dock icon and leaves the app running. Open the app again to show the window.
 - If you quit the app with `⌘Q` while the option is on, **the switch key stops working** until you open the app again.
@@ -128,7 +130,7 @@ HanTtak operates in three steps:
 2. **System shortcut**: Sets the "Select previous input source" shortcut to F18 via symbolic hotkeys
 3. **Persistence**: Registers as a login item via `SMAppService` so the mapping survives reboots
 
-With the instant switch option on, the key is mapped to F19 instead, and HanTtak handles F19 as a global hotkey and switches the input source itself. This needs no Accessibility or Input Monitoring permission, but the app has to keep running.
+With the instant switch option on, the key is mapped to F19 instead, and HanTtak handles F19 as a global hotkey and sends one short F18 tap per press. macOS handles the input source change in both modes.
 
 No external drivers or kernel extensions. No background process unless you turn on instant switch. Just native macOS mechanisms.
 
@@ -145,7 +147,7 @@ No external drivers or kernel extensions. No background process unless you turn 
 
 ## Use It Freely
 
-This app requires no special permissions. No accessibility access, no input monitoring, no admin password. It only uses macOS's built-in `hidutil`, so it puts zero burden on your system.
+Neither mode needs Input Monitoring or an admin password. Only instant switch requires Accessibility access to send F18.
 
 The source code is released under the MIT License — feel free to use and modify it however you like.
 

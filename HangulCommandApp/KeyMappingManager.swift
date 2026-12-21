@@ -192,7 +192,7 @@ class KeyMappingManager: ObservableObject {
     @Published var capturedKeyInfo: KeyInfo?
     /// Instant mode: the app stays running and switches on key down, so a long
     /// press works too. Off by default; the macOS shortcut handles the key then.
-    @Published var isInstantSwitchEnabled: Bool
+    @Published private(set) var isInstantSwitchEnabled: Bool
 
     private var keyMonitor: Any?
     private var mappingsBeforeCapture: [HIDMapping]?
@@ -293,18 +293,28 @@ class KeyMappingManager: ObservableObject {
     func setInstantSwitch(_ enabled: Bool) {
         isInstantSwitchEnabled = enabled
         UserDefaults.standard.set(enabled, forKey: DefaultsKey.instantSwitch)
-        if isMappingEnabled {
+        if UserDefaults.standard.bool(forKey: "mappingEnabled") {
             applyHidutil()
         }
-        syncInstantSwitcher()
     }
 
-    /// Starts or stops the in-app switcher to match the current settings.
-    func syncInstantSwitcher() {
-        if needsToStayRunning {
-            InputSourceSwitcher.shared.start()
-        } else {
-            InputSourceSwitcher.shared.stop()
+    /// Never install an F19 mapping without a working handler. This also
+    /// covers upgrades from 2.6.0, which didn't need event posting access.
+    private func prepareInstantSwitch() {
+        let switcher = InputSourceSwitcher.shared
+        guard isInstantSwitchEnabled else {
+            switcher.stop()
+            return
+        }
+        let ready = switcher.start { [weak self] in
+            self?.setInstantSwitch(false)
+            self?.errorMessage = LanguageManager.shared.localized("instant.unavailable")
+        }
+        if !ready {
+            switcher.stop()
+            isInstantSwitchEnabled = false
+            UserDefaults.standard.set(false, forKey: DefaultsKey.instantSwitch)
+            errorMessage = LanguageManager.shared.localized("instant.unavailable")
         }
     }
 
@@ -347,6 +357,7 @@ class KeyMappingManager: ObservableObject {
 
     /// Adds this app's mapping to the existing list instead of replacing the list.
     func applyHidutil() {
+        prepareInstantSwitch()
         let merged = HIDMappingList.addingOurs(to: mappingsWithoutOurs(), src: sourceUsage, dst: targetUsage)
         writeMappings(merged.list)
 
@@ -390,7 +401,6 @@ class KeyMappingManager: ObservableObject {
         }
 
         isMappingEnabled = savedEnabled && hidutilActive
-        syncInstantSwitcher()
         isLoading = false
     }
 
@@ -416,8 +426,9 @@ class KeyMappingManager: ObservableObject {
             loginItemError = String(format: LanguageManager.shared.localized("error.loginItem"), error.localizedDescription)
         }
 
+        let warning = errorMessage ?? loginItemError
         await checkCurrentStatus()
-        errorMessage = loginItemError
+        errorMessage = warning
         return isMappingEnabled
     }
 
@@ -436,7 +447,7 @@ class KeyMappingManager: ObservableObject {
 
         // Clear state
         UserDefaults.standard.set(false, forKey: "mappingEnabled")
-        syncInstantSwitcher()
+        InputSourceSwitcher.shared.stop()
 
         isMappingEnabled = false
         isLoading = false
