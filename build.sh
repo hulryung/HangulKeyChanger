@@ -104,7 +104,7 @@ xcrun stapler staple "$DMG_PATH"
 
 # Create zip for GitHub release
 ZIP_PATH="${BUILD_DIR}/${APP_NAME}-${VERSION}.zip"
-ditto -c -k --sequesterRsrc "$APP_PATH" "$ZIP_PATH"
+ditto -c -k --sequesterRsrc --keepParent "$APP_PATH" "$ZIP_PATH"
 
 echo ""
 echo "=== Build complete ==="
