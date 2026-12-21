@@ -22,7 +22,6 @@
 
 <p align="center">
   <img src="screenshot_ko.png" alt="한영 전환키 선택과 활성화 버튼이 있는 앱 화면" width="400">
-  <br><sub>현재 배포 버전의 화면입니다. 이전 이름인 Hangul Key Changer로 표시됩니다.</sub>
 </p>
 
 ## 이런 분을 위해 만들었습니다
@@ -76,13 +75,13 @@
 
 위 설명은 기본 방식 기준입니다. [즉시 전환 옵션](#즉시-전환-옵션)을 켜면 한영딱이 백그라운드에 남아 메모리를 사용합니다.
 
-확인하고 싶다면 설정 후 앱을 종료하고 **활성 상태 보기**에서 `HanTtak` 또는 이전 앱 이름인 `Hangul Key Changer`를 검색해 보세요.
+확인하고 싶다면 설정 후 앱을 종료하고 **활성 상태 보기**에서 `HanTtak`을 검색해 보세요.
 
 ## 설치
 
 **macOS 14 Sonoma 이상**이 필요합니다. 사용 전에 한국어와 영어 입력 소스를 등록해 주세요.
 
-> **이름 변경 안내**: Hangul Key Changer가 **한영딱 (HanTtak)**으로 바뀝니다. 현재 배포된 앱 이름과 Homebrew 설치 명령은 이전 이름을 사용합니다. 아래 명령으로 설치하세요.
+> **v2.6.0부터 앱 이름이 Hangul Key Changer에서 한영딱 (HanTtak)으로 바뀌었습니다.** Homebrew cask 이름은 `hangulkeychanger` 그대로입니다. DMG로 설치했던 분은 이전 앱에서 비활성화하고 종료한 뒤 `Hangul Key Changer.app`을 지우고 새 앱을 설치하세요.
 
 ### Homebrew
 

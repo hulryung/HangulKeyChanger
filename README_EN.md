@@ -20,7 +20,6 @@ brew install --cask hulryung/tap/hangulkeychanger
 
 <p align="center">
   <img src="screenshot_en.png" alt="HanTtak" width="400">
-  <br><sub>Current release screenshot (previous name)</sub>
 </p>
 
 ## Why?
@@ -47,7 +46,7 @@ Switching between Korean and English on macOS has always been awkward:
 
 ## Install
 
-This source tree is being renamed from **Hangul Key Changer to HanTtak (한영딱)**. The currently published app and Homebrew token are still `Hangul Key Changer` / `hangulkeychanger`.
+The app was renamed from **Hangul Key Changer to HanTtak (한영딱)** in v2.6.0. The Homebrew cask name is still `hangulkeychanger`. If you installed an earlier version from the DMG, disable the mapping and quit the old app, delete `Hangul Key Changer.app`, then install the new one.
 
 ### Homebrew (Recommended)
 
